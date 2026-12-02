@@ -297,10 +297,32 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#release-notes-defaults" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Release notes defaults
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#aliases" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Aliases
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#loading-and-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Loading and tests
       </span>
     </span>
   </a>
@@ -404,10 +426,32 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#release-notes-defaults" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Release notes defaults
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#aliases" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Aliases
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#loading-and-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Loading and tests
       </span>
     </span>
   </a>
@@ -481,10 +525,37 @@ Bootstrap flows that create <code>todo.txt</code> also create blank <code>done.t
 <li><code>mkzendocs</code> commits each generated documentation artifact and root-doc
   symlink separately, skipping commits for unchanged files.</li>
 </ul>
+<h2 id="release-notes-defaults">Release notes defaults<a class="headerlink" href="#release-notes-defaults" title="Permanent link">&para;</a></h2>
+<p><code>mkrepo</code>, <code>mkmod</code>, <code>mkcommitlint</code>, and <code>mkzendocs</code> provide release defaults
+when a project has no <code>commit-and-tag-version</code> configuration. The generated
+<code>.versionrc.cjs</code> shows Features, Bug Fixes, Performance Improvements, and
+Documentation. <code>docs:</code>
+commits appear in the changelog without determining the version bump.</p>
+<p>New <code>AGENTS.md</code> files explain how to choose a Conventional Commit type and
+write a subject that can stand alone in release notes. Existing agent
+guidance and release configurations are preserved. To opt in with a custom
+configuration, add the documentation entry to its existing <code>types</code> list:</p>
+<div class="language-js highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span><span class="w"> </span><span class="nx">type</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;docs&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">section</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;Documentation&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">effect</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;changelog&#39;</span><span class="w"> </span><span class="p">}</span>
+</span></code></pre></div>
+<p>Keep the other entries in your <code>types</code> list: the generator replaces the
+default list when you specify one.</p>
 <h2 id="aliases">Aliases<a class="headerlink" href="#aliases" title="Permanent link">&para;</a></h2>
 <ul>
 <li>None.</li>
 </ul>
+<h2 id="loading-and-tests">Loading and tests<a class="headerlink" href="#loading-and-tests" title="Permanent link">&para;</a></h2>
+<p>With CBC's <code>cbc_lazy_register</code> helper, <code>cbc-module.sh</code> registers command names
+immediately and loads <code>projectmod.sh</code> on the first command invocation. Older
+CBC versions and standalone sourcing load the same implementation eagerly.
+All existing command arguments and current-shell behavior are preserved.
+Reloading the entrypoint registers fresh wrappers.</p>
+<p>Run the loading regression check from this repository root:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>bash<span class="w"> </span>tests/test_loading.sh
+</span></code></pre></div>
+<p>To also test lazy loading and reloads, set <code>CBC_TEST_SCRIPT</code> to the absolute
+path of a CBC script providing <code>cbc_lazy_register</code> before running the check.
+The test uses a temporary home, compares help output for every public command,
+and performs no repository bootstrap or publishing.</p>
 
 
 
