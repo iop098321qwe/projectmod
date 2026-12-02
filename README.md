@@ -45,6 +45,26 @@ Bootstrap flows that create `todo.txt` also create blank `done.txt` and
 - `mkzendocs` commits each generated documentation artifact and root-doc
   symlink separately, skipping commits for unchanged files.
 
+## Release notes defaults
+
+`mkrepo`, `mkmod`, `mkcommitlint`, and `mkzendocs` provide release defaults
+when a project has no `commit-and-tag-version` configuration. The generated
+`.versionrc.cjs` shows Features, Bug Fixes, Performance Improvements, and
+Documentation. `docs:`
+commits appear in the changelog without determining the version bump.
+
+New `AGENTS.md` files explain how to choose a Conventional Commit type and
+write a subject that can stand alone in release notes. Existing agent
+guidance and release configurations are preserved. To opt in with a custom
+configuration, add the documentation entry to its existing `types` list:
+
+```js
+{ type: 'docs', section: 'Documentation', effect: 'changelog' }
+```
+
+Keep the other entries in your `types` list: the generator replaces the
+default list when you specify one.
+
 ## Aliases
 
 - None.

@@ -19,6 +19,9 @@ cbc_agents_file_purpose() {
   LICENSE)
     printf '%s' "Project license text."
     ;;
+  .versionrc.cjs)
+    printf '%s' "Changelog visibility and release sections."
+    ;;
   README.md)
     printf '%s' "Primary repository overview and setup notes."
     ;;
@@ -134,8 +137,30 @@ EOF
 
 ## CI and Release
 
-- Use Conventional Commits for every commit. Prefer a scope when it
-  adds clarity.
+- Use Conventional Commits for every authored commit, including
+  documentation: `type(scope): subject`. Omit the scope when it
+  would merely repeat the subject.
+- Choose the type by impact: `feat` for a new capability, `fix` for
+  corrected behavior, `docs` for documentation, and `build` or `ci`
+  for tooling or pipeline changes. Do not relabel a change to make
+  it appear in the changelog.
+- Write the subject as a standalone release-note entry. Use an
+  imperative verb and name the concrete outcome and affected area.
+  Avoid vague entries like "update docs" or "fix bug".
+- For documentation, describe what readers can now do or understand.
+  For example: "docs: explain how to verify printer cleanup".
+- For code, describe the behavior people gain or the problem resolved.
+  For example: "feat(install): support per-user installs" and
+  "fix(install): retry downloads after a network timeout".
+- Explain motivation or migration details in the body. Before committing,
+  read the subject on its own: changelogs and release notes may omit the
+  body and pull request description.
+- Mark breaking changes with `!`; add a `BREAKING CHANGE:` footer
+  when readers need migration instructions.
+- Check the repository's release configuration before predicting what
+  will appear. The CBC defaults show Features, Bug Fixes, Performance
+  Improvements, and Documentation. Only the first three drive version
+  bumps.
 - Never create, edit, or update `CHANGELOG.md` manually.
 - `CHANGELOG.md` is generated and maintained by release tooling only.
 - If release automation adds or changes generated files, let the
@@ -144,6 +169,10 @@ EOF
 ## Conventions
 
 - Use small, correct changes that fit the existing project structure.
+- Amend small related corrections into the relevant commit when it is
+  safe to rewrite the current branch.
+- Agents must never read, create, edit, delete, move, stage, commit, or
+  otherwise touch `todo.txt`. Only the user may modify it manually.
 - Verify behavior from the actual codebase before documenting or
   changing it.
 - Keep `AGENTS.md` as instructions, not as a changelog, diary, or work
@@ -190,6 +219,59 @@ EOF
 - Remove stale instructions instead of appending historical notes.
 EOF
   } > "$target_dir/AGENTS.md"
+}
+
+cbc_bootstrap_release_defaults() {
+  local target_dir="$1"
+  local repo_name config
+  local in_git_repo=false
+
+  repo_name="$(basename "$target_dir")"
+  if [ -e "$target_dir/.git" ]; then
+    in_git_repo=true
+  fi
+
+  for config in .versionrc .versionrc.json .versionrc.js .versionrc.cjs .versionrc.mjs; do
+    if [ -e "$target_dir/$config" ] || [ -L "$target_dir/$config" ]; then
+      break
+    fi
+  done
+
+  if [ ! -e "$target_dir/$config" ] && [ ! -L "$target_dir/$config" ] &&
+    ! { [ -f "$target_dir/package.json" ] &&
+      tr -d '\r\n' < "$target_dir/package.json" |
+        grep '"commit-and-tag-version"[[:space:]]*:[[:space:]]*{' >/dev/null; }; then
+    cat > "$target_dir/.versionrc.cjs" <<'EOF' || return 1
+module.exports = {
+  types: [
+    { type: 'feat', section: 'Features' },
+    { type: 'fix', section: 'Bug Fixes' },
+    { type: 'perf', section: 'Performance Improvements' },
+    { type: 'docs', section: 'Documentation', effect: 'changelog' },
+  ],
+};
+EOF
+    if [ "$in_git_repo" = true ]; then
+      git -C "$target_dir" add -- .versionrc.cjs &&
+        git -C "$target_dir" commit -m "build(release): include documentation in release notes" \
+          -m "Show documentation alongside features and fixes without driving version bumps." ||
+        return 1
+    fi
+  else
+    cbc_style_message "$CATPPUCCIN_YELLOW" \
+      "Release settings kept. To list docs without a version bump, add a docs type with the Documentation section and effect: changelog to your existing types."
+  fi
+
+  if [ -e "$target_dir/AGENTS.md" ] || [ -L "$target_dir/AGENTS.md" ]; then
+    return 0
+  fi
+
+  cbc_write_agents_md "$target_dir" "$repo_name" || return 1
+  if [ "$in_git_repo" = true ]; then
+    git -C "$target_dir" add -- AGENTS.md &&
+      git -C "$target_dir" commit -m "docs(agents): explain how to write release-ready commits" \
+        -m "Show how to write standalone changelog entries for code and documentation."
+  fi
 }
 
 cbc_create_empty_initial_commit() {
@@ -528,7 +610,7 @@ mkmod() {
   printf '# %s\n\n%s\n' "$project_title" "$project_description" > "$target_dir/README.md"
 
   if ! gum spin --spinner dot --title "Creating README commit..." -- \
-    bash -c "git -C \"$target_dir\" add README.md && git -C \"$target_dir\" commit -m 'docs(readme): add README' -m 'Add project title and description scaffold.'"; then
+    bash -c "git -C \"$target_dir\" add README.md && git -C \"$target_dir\" commit -m 'docs(readme): introduce the module and its purpose' -m 'Add project title and description scaffold.'"; then
     cbc_style_message "$CATPPUCCIN_RED" "Error: README commit failed."
     return 1
   fi
@@ -567,7 +649,7 @@ mkmod() {
   fi
 
   if ! gum spin --spinner dot --title "Creating AGENTS commit..." -- \
-    bash -c 'git -C "$1" add AGENTS.md && git -C "$1" commit -m "docs(agents): add AGENTS guide" -m "Add AI coding agent instructions and AGENTS maintenance rules."' _ "$target_dir"; then
+    bash -c 'git -C "$1" add AGENTS.md && git -C "$1" commit -m "docs(agents): explain how to contribute and write release notes" -m "Add coding agent instructions and AGENTS maintenance rules."' _ "$target_dir"; then
     cbc_style_message "$CATPPUCCIN_RED" "Error: AGENTS commit failed."
     return 1
   fi
@@ -575,6 +657,8 @@ mkmod() {
   # --------------------------------------------------------------------------
   # Git flow init with defaults
   # --------------------------------------------------------------------------
+  cbc_bootstrap_release_defaults "$target_dir" || return 1
+
   if ! gum spin --spinner dot --title "Initializing git-flow..." -- \
     git -C "$target_dir" flow init -d; then
     cbc_style_message "$CATPPUCCIN_RED" "Error: git-flow init failed."
@@ -1026,7 +1110,7 @@ mkrepo() {
   fi
 
   if ! gum spin --spinner dot --title "Creating README commit..." -- \
-    bash -c 'git -C "$1" add README.md && git -C "$1" commit -m "docs(readme): add README" -m "$2"' _ "$target_dir" "$readme_commit_body"; then
+    bash -c 'git -C "$1" add README.md && git -C "$1" commit -m "docs(readme): introduce the project" -m "$2"' _ "$target_dir" "$readme_commit_body"; then
     cbc_style_message "$CATPPUCCIN_RED" "Error: README commit failed."
     return 1
   fi
@@ -1045,9 +1129,11 @@ mkrepo() {
   # --------------------------------------------------------------------------
   # AGENTS.md
   # --------------------------------------------------------------------------
+  local agents_commit_subject="docs(agents): explain how to contribute and write release notes"
   local agents_commit_body="Add AI coding agent instructions and AGENTS maintenance rules."
 
   if [ "$agents_action" = "keep" ]; then
+    agents_commit_subject="docs(agents): preserve existing contributor guidance"
     agents_commit_body="Add the existing AGENTS.md file to the initial repository history."
   else
     if ! cbc_write_agents_md "$target_dir" "$repo_name"; then
@@ -1057,7 +1143,8 @@ mkrepo() {
   fi
 
   if ! gum spin --spinner dot --title "Creating AGENTS commit..." -- \
-    bash -c 'git -C "$1" add AGENTS.md && git -C "$1" commit -m "docs(agents): add AGENTS guide" -m "$2"' _ "$target_dir" "$agents_commit_body"; then
+    bash -c 'git -C "$1" add AGENTS.md && git -C "$1" commit -m "$2" -m "$3"' _ \
+      "$target_dir" "$agents_commit_subject" "$agents_commit_body"; then
     cbc_style_message "$CATPPUCCIN_RED" "Error: AGENTS commit failed."
     return 1
   fi
@@ -1065,6 +1152,8 @@ mkrepo() {
   # --------------------------------------------------------------------------
   # Git flow init with defaults
   # --------------------------------------------------------------------------
+  cbc_bootstrap_release_defaults "$target_dir" || return 1
+
   if ! gum spin --spinner dot --title "Initializing git-flow..." -- \
     git -C "$target_dir" flow init -d; then
     cbc_style_message "$CATPPUCCIN_RED" "Error: git-flow init failed."
@@ -1496,12 +1585,12 @@ mkzendocs() {
   fi
 
   # --------------------------------------------------------------------------
-  # Resolve documentation mode
+  # Resolve documentation mode. Agent instructions alone are not a user guide.
   # --------------------------------------------------------------------------
   local has_root_docs="false"
   local doc_file
 
-  for doc_file in README.md CHANGELOG.md AGENTS.md; do
+  for doc_file in README.md CHANGELOG.md; do
     if [ -f "$target_dir/$doc_file" ]; then
       has_root_docs="true"
       break
@@ -1548,6 +1637,8 @@ mkzendocs() {
   elif ! cbc_ensure_todo_txt "$target_dir"; then
     return 1
   fi
+
+  cbc_bootstrap_release_defaults "$target_dir" || return 1
 
   commit_zendocs_paths() {
     [ "$in_git_repo" = "true" ] || return 0
@@ -1794,7 +1885,7 @@ PY
   fi
 
   if ! commit_zendocs_paths \
-    "docs(zensical): add zensical configuration" \
+    "docs(zensical): configure the project documentation site" \
     "Add the Zensical site configuration for repository documentation." \
     zensical.toml; then
     return 1
@@ -1802,14 +1893,14 @@ PY
 
   if [ "$has_root_docs" != "true" ]; then
     if ! commit_zendocs_paths \
-      "docs(zensical): add documentation index" \
+      "docs(zensical): give readers a documentation home page" \
       "Add the default Zensical documentation landing page." \
       docs/index.md; then
       return 1
     fi
 
     if ! commit_zendocs_paths \
-      "docs(zensical): add markdown guide" \
+      "docs(zensical): show contributors how to format pages" \
       "Add the default Zensical Markdown guide page." \
       docs/markdown.md; then
       return 1
@@ -1833,7 +1924,7 @@ PY
     fi
 
     if ! commit_zendocs_paths \
-      "docs(zensical): remove generated docs pages" \
+      "docs(zensical): use project guides in place of sample pages" \
       "Remove default Zensical pages when root documentation links replace them." \
       docs/index.md docs/markdown.md; then
       return 1
@@ -1860,7 +1951,7 @@ PY
       case "$doc_file" in
       README.md)
         if ! commit_zendocs_paths \
-          "docs(readme): link README into zensical docs" \
+          "docs(readme): show the project overview on the docs site" \
           "Expose the repository README through the generated Zensical docs." \
           docs/README.md; then
           return 1
@@ -1868,7 +1959,7 @@ PY
         ;;
       CHANGELOG.md)
         if ! commit_zendocs_paths \
-          "docs(changelog): link changelog into zensical docs" \
+          "docs(changelog): show release history on the docs site" \
           "Expose the repository changelog through the generated Zensical docs." \
           docs/CHANGELOG.md; then
           return 1
@@ -1876,7 +1967,7 @@ PY
         ;;
       AGENTS.md)
         if ! commit_zendocs_paths \
-          "docs(agents): link AGENTS guide into zensical docs" \
+          "docs(agents): show contributor guidance on the docs site" \
           "Expose the repository AGENTS guide through the generated Zensical docs." \
           docs/AGENTS.md; then
           return 1
@@ -2393,6 +2484,8 @@ mkcommitlint() {
   if ! cbc_commit_todo_txt "$target_dir"; then
     return 1
   fi
+
+  cbc_bootstrap_release_defaults "$target_dir" || return 1
 
   # --------------------------------------------------------------------------
   # Ignore installed dependencies
