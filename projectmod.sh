@@ -158,8 +158,9 @@ EOF
 - Mark breaking changes with `!`; add a `BREAKING CHANGE:` footer
   when readers need migration instructions.
 - Check the repository's release configuration before predicting what
-  will appear. If it uses the CBC defaults, Features, Bug Fixes, and
-  Documentation are visible. Docs entries do not drive the version bump.
+  will appear. The CBC defaults show Features, Bug Fixes, Performance
+  Improvements, and Documentation. Only the first three drive version
+  bumps.
 - Never create, edit, or update `CHANGELOG.md` manually.
 - `CHANGELOG.md` is generated and maintained by release tooling only.
 - If release automation adds or changes generated files, let the
@@ -245,6 +246,7 @@ module.exports = {
   types: [
     { type: 'feat', section: 'Features' },
     { type: 'fix', section: 'Bug Fixes' },
+    { type: 'perf', section: 'Performance Improvements' },
     { type: 'docs', section: 'Documentation', effect: 'changelog' },
   ],
 };
