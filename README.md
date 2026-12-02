@@ -49,7 +49,8 @@ Bootstrap flows that create `todo.txt` also create blank `done.txt` and
 
 `mkrepo`, `mkmod`, `mkcommitlint`, and `mkzendocs` provide release defaults
 when a project has no `commit-and-tag-version` configuration. The generated
-`.versionrc.cjs` shows Features, Bug Fixes, and Documentation. `docs:`
+`.versionrc.cjs` shows Features, Bug Fixes, Performance Improvements, and
+Documentation. `docs:`
 commits appear in the changelog without determining the version bump.
 
 New `AGENTS.md` files explain how to choose a Conventional Commit type and
