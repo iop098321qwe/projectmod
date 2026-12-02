@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.0.21](https://github.com/iop098321qwe/projectmod/compare/v0.0.20...v0.0.21) (2026-12-02)
+
+### Features
+
+* **release:** include performance improvements in release notes ([19fbf73](https://github.com/iop098321qwe/projectmod/commit/19fbf73b2b2cf35b573526fba5b2d829c09a47e4))
+* **scaffold:** include documentation in release notes by default ([8b2c85f](https://github.com/iop098321qwe/projectmod/commit/8b2c85f897f5cfdfa885949a08b4f14b00bd3ca8))
+
+### Performance Improvements
+
+* **startup:** defer project command definitions until first use ([e803e70](https://github.com/iop098321qwe/projectmod/commit/e803e70e94cdea018511a1a82f803fa7a58e9a8f))
+
+### Documentation
+
+* describe the performance release notes section ([ffc9895](https://github.com/iop098321qwe/projectmod/commit/ffc9895340a9cda029cd6d054893deebf0b6f6e2))
+* explain release notes defaults and custom configuration ([3d5742b](https://github.com/iop098321qwe/projectmod/commit/3d5742b49b4ede67e10a136da046605cfc07a038))
+* **startup:** explain deferred project loading and tests ([8ab649b](https://github.com/iop098321qwe/projectmod/commit/8ab649b4e3cafa1e523a7c275493d770eb592366))
+
 ## [0.0.20](https://github.com/iop098321qwe/projectmod/compare/v0.0.19...v0.0.20) (2026-10-27)
 
 ### Bug Fixes
