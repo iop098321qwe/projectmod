@@ -163,6 +163,9 @@ EOF
   bumps.
 - Never create, edit, or update `CHANGELOG.md` manually.
 - `CHANGELOG.md` is generated and maintained by release tooling only.
+- If the project uses Zensical, edit the Markdown sources and
+  `zensical.toml`. Do not build the site manually or edit generated
+  files in `site/`. Release automation regenerates the site.
 - If release automation adds or changes generated files, let the
   tooling own those updates.
 

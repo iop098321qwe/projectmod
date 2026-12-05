@@ -60,20 +60,7 @@ or release automation.
 - `package-lock.json`: Verification needed: document this tracked file after review.
 - `projectmod.sh`: Verification needed: document this tracked file after review.
 - `README.md`: Primary repository overview and setup notes.
-- `site/404.html`: Verification needed: document this tracked file after review.
-- `site/assets/images/favicon.png`: Verification needed: document this tracked file after review.
-- `site/assets/javascripts/bundle.6e5f0216.min.js`: Verification needed: document this tracked file after review.
-- `site/assets/javascripts/LICENSE`: Verification needed: document this tracked file after review.
-- `site/assets/javascripts/workers/search.e2d2d235.min.js`: Verification needed: document this tracked file after review.
-- `site/assets/stylesheets/classic/main.a2001754.min.css`: Verification needed: document this tracked file after review.
-- `site/assets/stylesheets/classic/palette.7dc9a0ad.min.css`: Verification needed: document this tracked file after review.
-- `site/assets/stylesheets/modern/main.fba56155.min.css`: Verification needed: document this tracked file after review.
-- `site/assets/stylesheets/modern/palette.dfe2e883.min.css`: Verification needed: document this tracked file after review.
-- `site/CHANGELOG/index.html`: Verification needed: document this tracked file after review.
-- `site/index.html`: Verification needed: document this tracked file after review.
-- `site/objects.inv`: Verification needed: document this tracked file after review.
-- `site/search.json`: Verification needed: document this tracked file after review.
-- `site/sitemap.xml`: Verification needed: document this tracked file after review.
+- `site/`: Generated Zensical output; individual files omitted.
 - `tests/test_loading.sh`: Verification needed: document this tracked file after review.
 - `todo.txt`: Root task list placeholder for bootstrap workflows.
 - `.versionrc.cjs`: Changelog visibility and release sections.
@@ -108,6 +95,10 @@ or release automation.
 - Keep changes minimal and consistent with the existing code style.
 
 ## CI and Release
+
+- For routine Zensical documentation changes, edit the Markdown sources
+  and `zensical.toml`. Do not build the site manually or edit generated
+  files in `site/`. Release automation regenerates the site.
 
 - Use Conventional Commits for every authored commit, including
   documentation: `type(scope): subject`. Omit the scope when it
