@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.0.22](https://github.com/iop098321qwe/projectmod/compare/v0.0.21...v0.0.22) (2026-12-05)
+
+### Documentation
+
+* **agents:** document release-owned Zensical output ([9e3b744](https://github.com/iop098321qwe/projectmod/commit/9e3b74475e54ed18508f6f5962f700372eba92b8))
+* **scaffold:** reserve Zensical builds for releases ([c1cc0f8](https://github.com/iop098321qwe/projectmod/commit/c1cc0f8cd9b8eb1235514a618e6f6aa5b71e5183))
+
 ## [0.0.21](https://github.com/iop098321qwe/projectmod/compare/v0.0.20...v0.0.21) (2026-12-02)
 
 ### Features
