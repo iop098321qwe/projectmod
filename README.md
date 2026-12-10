@@ -47,11 +47,12 @@ Bootstrap flows that create `todo.txt` also create blank `done.txt` and
 
 ## Release notes defaults
 
-`mkrepo`, `mkmod`, `mkcommitlint`, and `mkzendocs` provide release defaults
-when a project has no `commit-and-tag-version` configuration. The generated
-`.versionrc.cjs` shows Features, Bug Fixes, Performance Improvements, and
-Documentation. `docs:`
-commits appear in the changelog without determining the version bump.
+`mkrepo`, `mkmod`, `mkskill`, `mkcommitlint`, and `mkzendocs` provide a
+`.versionrc.cjs` when the project has no existing release configuration,
+even if release tooling is not installed. Routine release notes show
+Features, Bug Fixes, Performance Improvements, and Documentation. `docs:`
+commits do not determine the version bump. Normally hidden types such as
+`refactor:` have formatted headings when they include a breaking change.
 
 New `AGENTS.md` files explain how to choose a Conventional Commit type and
 write a subject that can stand alone in release notes. Existing agent

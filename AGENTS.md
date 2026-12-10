@@ -122,8 +122,10 @@ or release automation.
   when readers need migration instructions.
 - Check the repository's release configuration before predicting what
   will appear. The CBC defaults show Features, Bug Fixes, Performance
-  Improvements, and Documentation. Only the first three drive version
-  bumps.
+  Improvements, and Documentation for routine changes. Documentation
+  does not drive version bumps. Normally hidden types appear when they
+  include a breaking change. The scaffold supplies these defaults even
+  when release tooling is not installed.
 - Never create, edit, or update `CHANGELOG.md` manually.
 - `CHANGELOG.md` is generated and maintained by release tooling only.
 - If release automation adds or changes generated files, let the
