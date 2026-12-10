@@ -1813,7 +1813,11 @@ EOF
     fi
 
     if [ ! -f "$target_dir/zensical.toml" ]; then
-      if ! cp "$scaffold_dir/project/zensical.toml" "$target_dir/zensical.toml"; then
+      # Keep nested navigation groups collapsible in the sidebar.
+      local scaffold_config="$scaffold_dir/project/zensical.toml"
+      if ! sed -i '/^[[:space:]]*"navigation\.sections",\?[[:space:]]*$/d' \
+        "$scaffold_config" ||
+        ! cp "$scaffold_config" "$target_dir/zensical.toml"; then
         rm -rf "$scaffold_dir"
         cbc_style_message "$CATPPUCCIN_RED" "Error: Failed to create zensical.toml."
         return 1
