@@ -224,15 +224,10 @@ EOF
   } > "$target_dir/AGENTS.md"
 }
 
-cbc_bootstrap_release_defaults() {
+cbc_bootstrap_release_config() {
   local target_dir="$1"
-  local repo_name config
-  local in_git_repo=false
+  local config
 
-  repo_name="$(basename "$target_dir")"
-  if [ -e "$target_dir/.git" ]; then
-    in_git_repo=true
-  fi
 
   for config in .versionrc .versionrc.json .versionrc.js .versionrc.cjs .versionrc.mjs; do
     if [ -e "$target_dir/$config" ] || [ -L "$target_dir/$config" ]; then
@@ -251,26 +246,42 @@ module.exports = {
     { type: 'fix', section: 'Bug Fixes' },
     { type: 'perf', section: 'Performance Improvements' },
     { type: 'docs', section: 'Documentation', effect: 'changelog' },
+    // Older changelog presets use the boolean hidden flag.
+    { type: 'refactor', section: 'Refactor', effect: 'hidden', hidden: true },
+    { type: 'build', section: 'Build', effect: 'hidden', hidden: true },
+    { type: 'ci', section: 'Continuous Integration',
+      effect: 'hidden', hidden: true },
+    { type: 'chore', section: 'Maintenance', effect: 'hidden', hidden: true },
+    { type: 'style', section: 'Code Style', effect: 'hidden', hidden: true },
+    { type: 'test', section: 'Tests', effect: 'hidden', hidden: true },
   ],
 };
 EOF
-    if [ "$in_git_repo" = true ]; then
+    if [ -e "$target_dir/.git" ]; then
       git -C "$target_dir" add -- .versionrc.cjs &&
-        git -C "$target_dir" commit -m "build(release): include documentation in release notes" \
-          -m "Show documentation alongside features and fixes without driving version bumps." ||
+        git -C "$target_dir" commit -m "build(release): configure changelog headings" \
+          -m "Set routine release sections and headings for breaking changes." ||
         return 1
     fi
   else
     cbc_style_message "$CATPPUCCIN_YELLOW" \
       "Release settings kept. To list docs without a version bump, add a docs type with the Documentation section and effect: changelog to your existing types."
   fi
+}
+
+cbc_bootstrap_release_defaults() {
+  local target_dir="$1"
+  local repo_name
+
+  cbc_bootstrap_release_config "$target_dir" || return 1
 
   if [ -e "$target_dir/AGENTS.md" ] || [ -L "$target_dir/AGENTS.md" ]; then
     return 0
   fi
 
+  repo_name="$(basename "$target_dir")"
   cbc_write_agents_md "$target_dir" "$repo_name" || return 1
-  if [ "$in_git_repo" = true ]; then
+  if [ -e "$target_dir/.git" ]; then
     git -C "$target_dir" add -- AGENTS.md &&
       git -C "$target_dir" commit -m "docs(agents): explain how to write release-ready commits" \
         -m "Show how to write standalone changelog entries for code and documentation."
@@ -1403,6 +1414,8 @@ mkskill() {
     cbc_style_message "$CATPPUCCIN_RED" "Error: skill scaffold commit failed."
     return 1
   fi
+
+  cbc_bootstrap_release_config "$target_dir" || return 1
 
   # --------------------------------------------------------------------------
   # Git flow init with defaults
