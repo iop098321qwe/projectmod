@@ -1,2 +1,2 @@
 (B) ensure that .gitignore file is formatted cleaner @fix
-(A) commands that bootstrap projects should prompt for README title/header @feature
+(A) 2026-12-10 ensure that the default AGENTS.md file that is created includes that any changes to AGENTS.md files are NOT docs commits, then make the same change to all repositories of mine with a chore commit #chore @chore
