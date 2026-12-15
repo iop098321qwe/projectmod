@@ -5,3 +5,4 @@ x 2026-06-20 2026-06-20 make mkcommitlint idempotent @fix due:2026-06-28
 x 2026-06-20 2026-06-20 repo bootstraps should include mkzendocs when run +bootstraps @fix due:2026-06-28
 x 2026-06-21 2026-06-21 open github settings page in browser to enable pages via GitHub Actions @feature due:2026-06-21
 x 2026-06-21 2026-06-21 ensure that .husky directory is included in .gitignore when created @fix due:2026-06-30
+x 2026-12-14 2026-12-10 ensure that the default AGENTS.md file that is created includes that any changes to AGENTS.md files are NOT docs commits, then make the same change to all repositories of mine with a chore commit #chore @chore pri:A status:done
