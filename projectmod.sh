@@ -216,9 +216,8 @@ EOF
 
 - After any code, config, or doc change, verify that `AGENTS.md` still
   matches the repository.
-- When `AGENTS.md` needs an update, make it in a separate `docs`
-  Conventional Commit such as `docs(agents): update repo instructions`.
-- Keep `AGENTS.md` out of mixed code commits whenever possible.
+- Always commit `AGENTS.md` changes in a separate `chore` Conventional
+  Commit containing only `AGENTS.md` changes. Never use `docs` for them.
 - Remove stale instructions instead of appending historical notes.
 EOF
   } > "$target_dir/AGENTS.md"
@@ -283,8 +282,8 @@ cbc_bootstrap_release_defaults() {
   cbc_write_agents_md "$target_dir" "$repo_name" || return 1
   if [ -e "$target_dir/.git" ]; then
     git -C "$target_dir" add -- AGENTS.md &&
-      git -C "$target_dir" commit -m "docs(agents): explain how to write release-ready commits" \
-        -m "Show how to write standalone changelog entries for code and documentation."
+      git -C "$target_dir" commit --only -m "chore(agents): add release-ready commit guidance" \
+        -m "Show how to write standalone changelog entries for code and documentation." -- AGENTS.md
   fi
 }
 
@@ -663,7 +662,7 @@ mkmod() {
   fi
 
   if ! gum spin --spinner dot --title "Creating AGENTS commit..." -- \
-    bash -c 'git -C "$1" add AGENTS.md && git -C "$1" commit -m "docs(agents): explain how to contribute and write release notes" -m "Add coding agent instructions and AGENTS maintenance rules."' _ "$target_dir"; then
+    bash -c 'git -C "$1" add AGENTS.md && git -C "$1" commit --only -m "chore(agents): add contributor and release guidance" -m "Add coding agent instructions and AGENTS maintenance rules." -- AGENTS.md' _ "$target_dir"; then
     cbc_style_message "$CATPPUCCIN_RED" "Error: AGENTS commit failed."
     return 1
   fi
@@ -1143,11 +1142,11 @@ mkrepo() {
   # --------------------------------------------------------------------------
   # AGENTS.md
   # --------------------------------------------------------------------------
-  local agents_commit_subject="docs(agents): explain how to contribute and write release notes"
+  local agents_commit_subject="chore(agents): add contributor and release guidance"
   local agents_commit_body="Add AI coding agent instructions and AGENTS maintenance rules."
 
   if [ "$agents_action" = "keep" ]; then
-    agents_commit_subject="docs(agents): preserve existing contributor guidance"
+    agents_commit_subject="chore(agents): preserve existing contributor guidance"
     agents_commit_body="Add the existing AGENTS.md file to the initial repository history."
   else
     if ! cbc_write_agents_md "$target_dir" "$repo_name"; then
@@ -1157,7 +1156,7 @@ mkrepo() {
   fi
 
   if ! gum spin --spinner dot --title "Creating AGENTS commit..." -- \
-    bash -c 'git -C "$1" add AGENTS.md && git -C "$1" commit -m "$2" -m "$3"' _ \
+    bash -c 'git -C "$1" add AGENTS.md && git -C "$1" commit --only -m "$2" -m "$3" -- AGENTS.md' _ \
       "$target_dir" "$agents_commit_subject" "$agents_commit_body"; then
     cbc_style_message "$CATPPUCCIN_RED" "Error: AGENTS commit failed."
     return 1
@@ -1662,6 +1661,7 @@ mkzendocs() {
     local subject="$1"
     local body="$2"
     local pathspec
+    local paths=()
 
     shift 2
 
@@ -1669,15 +1669,17 @@ mkzendocs() {
       if [ -e "$target_dir/$pathspec" ] || [ -L "$target_dir/$pathspec" ] || \
         git -C "$target_dir" ls-files --error-unmatch "$pathspec" >/dev/null 2>&1; then
         git -C "$target_dir" add -- "$pathspec" || return 1
+        paths+=("$pathspec")
       fi
     done
 
-    if git -C "$target_dir" diff --cached --quiet; then
+    if [ "${#paths[@]}" -eq 0 ] ||
+      git -C "$target_dir" diff --cached --quiet -- "${paths[@]}"; then
       return 0
     fi
 
     if ! gum spin --spinner dot --title "Creating commit: $subject" -- \
-      git -C "$target_dir" commit -m "$subject" -m "$body"; then
+      git -C "$target_dir" commit --only -m "$subject" -m "$body" -- "${paths[@]}"; then
       cbc_style_message "$CATPPUCCIN_RED" "Error: Failed to create commit: $subject"
       return 1
     fi
@@ -1987,7 +1989,7 @@ PY
         ;;
       AGENTS.md)
         if ! commit_zendocs_paths \
-          "docs(agents): show contributor guidance on the docs site" \
+          "chore(agents): link contributor guidance on the docs site" \
           "Expose the repository AGENTS guide through the generated Zensical docs." \
           docs/AGENTS.md; then
           return 1
