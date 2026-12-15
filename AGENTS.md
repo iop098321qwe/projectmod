@@ -178,7 +178,6 @@ or release automation.
 
 - After any code, config, or doc change, verify that `AGENTS.md` still
   matches the repository.
-- When `AGENTS.md` needs an update, make it in a separate `docs`
-  Conventional Commit such as `docs(agents): update repo instructions`.
-- Keep `AGENTS.md` out of mixed code commits whenever possible.
+- Always commit `AGENTS.md` changes in a separate `chore` Conventional
+  Commit containing only `AGENTS.md` changes. Never use `docs` for them.
 - Remove stale instructions instead of appending historical notes.
