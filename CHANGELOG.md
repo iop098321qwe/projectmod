@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.0.23](https://github.com/iop098321qwe/projectmod/compare/v0.0.22...v0.0.23) (2026-12-15)
+
+### Bug Fixes
+
+* bootstrap agent instructions in dedicated chore commits ([ace0df1](https://github.com/iop098321qwe/projectmod/commit/ace0df177294898f0e444be883ea6c5b0c89ebd8))
+
+### Documentation
+
+* **release:** explain changelog defaults for new repositories ([8e22b06](https://github.com/iop098321qwe/projectmod/commit/8e22b06ad1e6f8a73ee6d5b64d215f82a45f0134))
+
 ## [0.0.22](https://github.com/iop098321qwe/projectmod/compare/v0.0.21...v0.0.22) (2026-12-05)
 
 ### Documentation
